@@ -4,53 +4,39 @@
 Все предыдущие действия и последующие, описанные здесь, собрад в start.sh
 Можно просто запустить этот сценарий в директории с манифестами.
 
-### пытаюсь создать Service clusterIP ###
+## Добавлено в этом модуле ##
+
+### Слоздание кастомного StorageController###
 ```
-kubectl apply -f service.yaml
+kubectl apply -f StorageClassCustom.yaml
 ```
 
-В выводе kubectl get svc -A вижу:
+```
+$ kubectl get sc -o wide
+NAME                 PROVISIONER                RECLAIMPOLICY   VOLUMEBINDINGMODE   ALLOWVOLUMEEXPANSION   AGE
+standard (default)   k8s.io/minikube-hostpath   Delete          Immediate           false                  6d3h
+standard-retain      k8s.io/minikube-hostpath   Retain          Immediate           false                  6d2h
+```
+Второй - наш
+
 ```
 default       nginx-service   ClusterIP      10.102.204.123   <none>        80/TCP                       24m
 ```
 
-### gatewayAPI / Traefik ###
+### Создаем PVC ###
 
-Добавляем Kubernetes Gateway API CRDs:
 ```
-kubectl apply -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.7/standard-install.yaml
-```
-
-Создаем values.yaml с необходимыми значениями.
-Устанавливаем  Traefik
-```
-helm repo add traefik https://traefik.github.io/charts
-helm repo update
-helm install traefik traefik/traefik -f values.yaml --wait
-kubectl apply -f gateway.yaml
-kubectl apply -f httproute.yaml
+$ kubectl apply -f pvc_3g.yaml
+$ kubectl get pvc -o wide
+NAME             STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS      VOLUMEATTRIBUTESCLASS   AGE    VOLUMEMODE
+first-pv-claim   Bound    pvc-ef460ec9-3069-40c2-a040-5c89a962a200   3Gi        RWO            standard-retain   <unset>                 6d2h   Filesystem
 ```
 
-В httproutes.yaml добавляю секцию для перезаписывания пути /homepage на корень сервиса:
+### Изменения в deployment.yaml:
+
 ```
-    - matches:
-        - path:
-            type: PathPrefix
-            value: /homepage
-      filters:
-        - type: URLRewrite
-          urlRewrite:
-            path:
-              type: ReplacePrefixMatch
-              replacePrefixMatch: /
-```
-После этого можно в соседней консоли запустить minkube tunnel
-После этого получить внешний адрес гейтвея, вписать его на хостовой машине в /etc/hosts и увидеть ответ из подов nginx
-```
-EIP=`kubectl get svc traefik --no-headers |awk -F " " '{print $4}'`
-echo "$EIP    homework.otus" >> /etc/hosts
-curl http://homework.otus
-<html><body><h1>Тест</h1></body></html>
-curl http://homework.otus/homepage
-<html><body><h1>Тест</h1></body></html>
+     volumes:
+        - name: html
+          persistentVolumeClaim:
+            claimName: first-pv-claim
 ```

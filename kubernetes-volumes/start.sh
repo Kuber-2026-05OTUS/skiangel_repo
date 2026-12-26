@@ -1,6 +1,8 @@
 minikube start
 kubectl create -f ./homework.yaml
 kubectl label nodes minikube worknode=first
+kubectl create -f ./StorageClassCustom.yaml
+kubectl create -f ./pvc_3g.yaml
 kubectl apply -f ./deployment.yaml
 kubectl apply -f ./service.yaml
 # kubectl apply -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.6.1/standard-install.yaml
