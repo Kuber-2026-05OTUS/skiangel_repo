@@ -1,7 +1,7 @@
 ## подготовка ##
 
 Выполняем действия из предыдущего урока.
-Все предыдущие действия и последующие, описанные здесь, собрад в start.sh
+Все предыдущие действия и последующие, описанные здесь, собрал в start.sh
 Можно просто запустить этот сценарий в директории с манифестами.
 
 ## Добавлено в этом модуле ##
@@ -18,10 +18,6 @@ standard (default)   k8s.io/minikube-hostpath   Delete          Immediate       
 standard-retain      k8s.io/minikube-hostpath   Retain          Immediate           false                  6d2h
 ```
 Второй - наш
-
-```
-default       nginx-service   ClusterIP      10.102.204.123   <none>        80/TCP                       24m
-```
 
 ### Создаем PVC ###
 
